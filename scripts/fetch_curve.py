@@ -7,13 +7,12 @@ series = {
     "2Y": "DGS2",
     "5Y": "DGS5",
     "10Y": "DGS10",
-    "30Y": "DGS30"
+    "30Y": "DGS30",
 }
 
 results = []  # Store the downloaded yields
 
 for maturity, fred_id in series.items():
-
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_id}"
 
     with urllib.request.urlopen(url) as response:
@@ -45,11 +44,8 @@ data_dir.mkdir(exist_ok=True)
 
 # Create and write the CSV file
 with open(data_dir / "latest_curve.csv", "w", newline="") as file:
-
     writer = csv.writer(file)
-
     writer.writerow(["maturity", "ytm"])
-
     writer.writerows(results)
 
 print("CSV successfully created.")

@@ -3,7 +3,7 @@
 #include <sstream>
 #include <string>
 #include <map>
-
+#include "treasury/BondRisk.h"
 #include "treasury/Bond.h"
 #include "treasury/BondPricing.h"
 
@@ -52,6 +52,24 @@ int main() {
 
     std::cout << "2Y bond price: " << price2Y << '\n';
     std::cout << "10Y bond price: " << price10Y << '\n';
+
+    double dv01_2Y = treasury::dv01(bond2Y, yields.at(2));
+    double dv01_10Y = treasury::dv01(bond10Y, yields.at(10));
+
+    std::cout << "2Y DV01: " << dv01_2Y << '\n';
+    std::cout << "10Y DV01: " << dv01_10Y << '\n';
+
+    double duration2Y = treasury::modifiedDuration(bond2Y, yields.at(2));
+    double duration10Y = treasury::modifiedDuration(bond10Y, yields.at(10));
+
+    std::cout << "2Y Modified Duration: " << duration2Y << '\n';
+    std::cout << "10Y Modified Duration: " << duration10Y << '\n';
+
+    double convexity2Y = treasury::convexity(bond2Y, yields.at(2));
+    double convexity10Y = treasury::convexity(bond10Y, yields.at(10));
+
+    std::cout << "2Y Convexity: " << convexity2Y << '\n';
+    std::cout << "10Y Convexity: " << convexity10Y << '\n';
 
     return 0;
 }

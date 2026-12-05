@@ -1,11 +1,5 @@
-//
-// Created by sebastian on 11/20/26.
-//
-
-#ifndef TREASURYCURVERISK_CURVETRADE_H
-#define TREASURYCURVERISK_CURVETRADE_H
-
 #pragma once
+
 #include "treasury/Bond.h"
 
 namespace treasury {
@@ -33,6 +27,4 @@ namespace treasury {
 
     double signedParallelDv01UsdPerBp(const CurveTrade& trade);
 
-} // namespace treasury
-
-#endif //TREASURYCURVERISK_CURVETRADE_H
+}
