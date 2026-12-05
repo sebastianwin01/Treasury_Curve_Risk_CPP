@@ -1,35 +1,55 @@
-''' Script goes into FRED, downloads history of each Treasury Yield and
-    deletes empty observations. Keeping in it the most recent data      '''
+import csv
+import urllib.request
+import io
+from pathlib import Path
 
-import csv                  # Read csv files
-import urllib.request       # Connects to URL and downloads data
-import io                   # Uses text in memory as a file
-
-series = {                  # Dictionary - FRED
+series = {
     "2Y": "DGS2",
     "5Y": "DGS5",
     "10Y": "DGS10",
     "30Y": "DGS30"
 }
 
-for maturity, fred_id in series.items():                                        # Matches maturity and ID
+results = []  # Store the downloaded yields
+
+for maturity, fred_id in series.items():
 
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_id}"
 
-    with urllib.request.urlopen(url) as response:           # Connects to that address
-        data = response.read().decode("utf-8")              # Convert read bytes into string
+    with urllib.request.urlopen(url) as response:
+        data = response.read().decode("utf-8")
 
-    rows = list(csv.DictReader(io.StringIO(data)))          # Text convertion into rows
+    rows = list(csv.DictReader(io.StringIO(data)))
 
-    valid_rows = [                              # Storing only valid data
+    valid_rows = [
         row for row in rows
         if row[fred_id] not in ("", ".")
     ]
 
-    latest = valid_rows[-1]                     # Last valid observation
+    latest = valid_rows[-1]
 
-    print(
-        maturity,
-        latest["observation_date"],
-        latest[fred_id]
-    )
+    # Convert maturity and yield into numeric values
+    years = int(maturity.replace("Y", ""))
+    ytm = float(latest[fred_id]) / 100
+
+    # Store the result
+    results.append([years, ytm])
+
+    print(maturity, latest["observation_date"], latest[fred_id])
+
+# Locate the project's data directory
+data_dir = Path(__file__).resolve().parent.parent / "data"
+
+# Create directory if it does not exist
+data_dir.mkdir(exist_ok=True)
+
+# Create and write the CSV file
+with open(data_dir / "latest_curve.csv", "w", newline="") as file:
+
+    writer = csv.writer(file)
+
+    writer.writerow(["maturity", "ytm"])
+
+    writer.writerows(results)
+
+print("CSV successfully created.")
